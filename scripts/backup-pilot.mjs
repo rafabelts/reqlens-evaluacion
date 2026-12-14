@@ -1,0 +1,10 @@
+import { spawn } from 'node:child_process';
+import { createWriteStream } from 'node:fs';
+import { mkdir } from 'node:fs/promises';
+await mkdir('.local/backups', { recursive: true });
+const path = `.local/backups/pilot-${new Date().toISOString().replaceAll(':', '-')}.sql`;
+const output = createWriteStream(path, { flags: 'wx', mode: 0o600 });
+const child = spawn('docker', ['compose', '--env-file', '.env.local', '-f', 'compose.pilot.yaml', 'exec', '-T', 'postgres', 'pg_dump', '-U', 'reqlens', 'reqlens_pilot'], { stdio: ['ignore', 'pipe', 'inherit'] });
+child.stdout.pipe(output);
+child.on('error', error => { console.error(error); process.exitCode = 1; });
+child.on('close', code => { if (code) process.exitCode = code; else console.log(`Copia guardada: ${path}`); });

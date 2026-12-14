@@ -1,0 +1,19 @@
+name: reqlens-pilot
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: reqlens_pilot
+      POSTGRES_USER: reqlens
+      POSTGRES_PASSWORD: ${PILOT_DB_PASSWORD:?Configura PILOT_DB_PASSWORD en .env.local}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pilot_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reqlens -d reqlens_pilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  pilot_postgres_data:
